@@ -33,6 +33,7 @@ import com.questhelper.rewards.ExperienceReward;
 import com.questhelper.rewards.ItemReward;
 import com.questhelper.rewards.QuestPointReward;
 import com.questhelper.rewards.UnlockReward;
+import com.questhelper.steps.DetailedQuestStep;
 import com.questhelper.steps.NpcStep;
 import com.questhelper.steps.QuestStep;
 import java.util.ArrayList;
@@ -53,6 +54,8 @@ public class DoricsQuest extends BasicQuestHelper
 
 	// Steps
 	NpcStep talkToDoric;
+	DetailedQuestStep prepDruidicRitualAndWitchsHouse;
+	DetailedQuestStep startDwarfCannon;
 
 	@Override
 	protected void setupRequirements()
@@ -68,6 +71,14 @@ public class DoricsQuest extends BasicQuestHelper
 		talkToDoric.addDialogStep("I wanted to use your anvils.");
 		talkToDoric.addDialogStep("Yes.");
 		talkToDoric.addDialogStep("Yes, I will get you the materials.");
+
+		prepDruidicRitualAndWitchsHouse = new DetailedQuestStep(this,
+			"Optional (ironman efficiency tip): bring the required items and combat gear for Druidic Ritual and " +
+				"Witch's House too, so you can knock out all three quests in one trip.");
+
+		startDwarfCannon = new DetailedQuestStep(this,
+			"Optional (ironman efficiency tip): visit the Dwarven Mine east of Taverley and talk to Nulodion to " +
+				"get the ammo mould and Nulodion's notes — this starts the Dwarf Cannon quest.");
 	}
 
 	@Override
@@ -139,7 +150,9 @@ public class DoricsQuest extends BasicQuestHelper
 		var sections = new ArrayList<PanelDetails>();
 
 		sections.add(new PanelDetails("Help Doric", List.of(
-			talkToDoric
+			prepDruidicRitualAndWitchsHouse,
+			talkToDoric,
+			startDwarfCannon
 		), List.of(
 			clay,
 			copper,
