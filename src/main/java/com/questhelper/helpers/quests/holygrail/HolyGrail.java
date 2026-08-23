@@ -29,6 +29,7 @@ import com.questhelper.collections.ItemCollections;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.questinfo.QuestHelperQuest;
+import com.questhelper.requirements.ManualRequirement;
 import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.conditional.NpcCondition;
@@ -179,6 +180,19 @@ public class HolyGrail extends BasicQuestHelper
 
 	ConditionalStep findFisherKing;
 
+	// Ironman optimal-guide efficiency additions
+	ItemRequirement moltenGlassReq;
+	ItemRequirement glassblowingPipeReq;
+	ItemRequirement blackCandleReq;
+	ItemRequirement blackCandleLanternReq;
+	ManualRequirement skipGlassblowing;
+
+	NpcStep prepareGlassblowingSupplies;
+	DetailedQuestStep blowAndLightCandleLantern;
+
+	DetailedQuestStep killCountDraynorNote;
+	DetailedQuestStep karamjaDiaryAndBarcrawlNote;
+
 	@Override
 	protected void setupZones()
 	{
@@ -231,6 +245,13 @@ public class HolyGrail extends BasicQuestHelper
 		grailBell = new ItemRequirement("Grail Bell", ItemID.GRAIL_BELL);
 		oneMagicWhistle = new ItemRequirement("Magic Whistle", ItemID.MAGIC_WHISTLE);
 		grail = new ItemRequirement("Holy Grail", ItemID.HOLY_GRAIL);
+		moltenGlassReq = new ItemRequirement("Molten glass", ItemID.MOLTEN_GLASS, -1);
+		glassblowingPipeReq = new ItemRequirement("Glassblowing pipe", ItemID.GLASSBLOWINGPIPE).isNotConsumed();
+		blackCandleReq = new ItemRequirement("Black candle", ItemID.UNLIT_BLACK_CANDLE);
+		blackCandleReq.addAlternates(ItemID.LIT_BLACK_CANDLE);
+		blackCandleLanternReq = new ItemRequirement("Black candle lantern", ItemID.CANDLE_LANTERN_BLACK_UNLIT);
+		blackCandleLanternReq.addAlternates(ItemID.CANDLE_LANTERN_BLACK_LIT);
+		skipGlassblowing = new ManualRequirement();
 
 		inCamelot = new ZoneRequirement(camelotGround);
 		inCamelotUpstairs = new ZoneRequirement(camelotUpstairsZone1, camelotUpstairsZone2);
@@ -281,7 +302,25 @@ public class HolyGrail extends BasicQuestHelper
 		talkToMerlin = new NpcStep(this, NpcID.MERLIN2, new WorldPoint(2763, 3513, 1), "Go upstairs and talk to Merlin.");
 		talkToMerlin.addSubSteps(goUpStairsCamelot, openMerlinDoor);
 
-		goToEntrana = new NpcStep(this, NpcID.SHIPMONK1_C, new WorldPoint(3048, 3235, 0), "Head to Port Sarim and talk to a monk of Entrana for passage to Entrana. Bank all combat gear.", true);
+		goToEntrana = new NpcStep(this, NpcID.SHIPMONK1_C, new WorldPoint(3048, 3235, 0),
+			"Head to Port Sarim and talk to a monk of Entrana for passage to Entrana. Bank all combat gear. " +
+				"Optional (ironman efficiency tip): before boarding, buy 11 buckets of sand and 11 seaweed from " +
+				"Trader Stan's Trading Post on the southernmost dock (or pick up seaweed on Entrana's north-west " +
+				"coast instead) for a spare candle lantern and molten glass for later quests.", true);
+
+		prepareGlassblowingSupplies = new NpcStep(this, NpcID.ENTRANA_GLASSBLOWER,
+			"Optional (ironman efficiency tip): pick up the glassblowing pipe from Fritz the Glassblower's " +
+				"house, use your seaweed on a cooking range to make soda ash, then use the soda ash on a furnace " +
+				"to make molten glass. Tick the box on this step to skip the whole glassblowing detour.");
+		prepareGlassblowingSupplies.setSidebarManualSkipWithPersistenceKey(skipGlassblowing, "holygrail.skipGlassblowing");
+
+		blowAndLightCandleLantern = new DetailedQuestStep(this,
+			"Use the glassblowing pipe on one piece of molten glass to make a candle lantern (bank the rest — " +
+				"it's used later for Observatory Quest, Horror from the Deep, Wanted!, Desert Treasure I, and " +
+				"The Fremennik Exiles). Then use your black candle from Merlin's Crystal on the lantern and " +
+				"light it — a light source for future quests that take you to the Lumbridge Swamp Caves.",
+			glassblowingPipeReq.highlighted(), moltenGlassReq.highlighted(), blackCandleReq.highlighted());
+
 		talkToHighPriest = new NpcStep(this, NpcID.HIGH_PRIEST_OF_ENTRANA, new WorldPoint(2851, 3348, 0), "Talk to the High Priest on Entrana.");
 		talkToHighPriest.addDialogSteps("Ask about the Holy Grail Quest", "Ok, I will go searching.");
 
@@ -291,6 +330,9 @@ public class HolyGrail extends BasicQuestHelper
 		goToDraynorManor = new DetailedQuestStep(this, new WorldPoint(3108, 3350, 0), "Travel to Draynor Manor.", holyTableNapkin);
 		goToDraynorManor.addTeleport(draynorTele);
 		enterDraynorManor = new ObjectStep(this, ObjectID.HAUNTEDDOORR, "Enter Draynor Manor.", holyTableNapkin);
+		killCountDraynorNote = new DetailedQuestStep(this,
+			"Optional (ironman efficiency tip): while you're at Draynor Manor, bring your garlic, stake and " +
+				"hammer down to the basement to kill Count Draynor and complete Vampyre Slayer.");
 		goUpStairsDraynor1 = new ObjectStep(this, ObjectID.DRAYNOR_MANOR_STAIRS_UP, new WorldPoint(3109, 3364, 0), "Go up the stairs in Draynor Manor.", holyTableNapkin);
 		goUpStairsDraynor2 = new ObjectStep(this, ObjectID.DRAYNOR_SPIRALSTAIRS, new WorldPoint(3105, 3363, 1), "Go up the second set of stairs in Draynor Manor.", holyTableNapkin);
 		openWhistleDoor = new ObjectStep(this, ObjectID.WHISTLEDOOR, "Open the door to the Magic Whistles.", holyTableNapkin);
@@ -308,6 +350,11 @@ public class HolyGrail extends BasicQuestHelper
 		attackTitan = new NpcStep(this, NpcID.BLACK_KNIGHT_TITAN, "Kill the Black Knight Titan with Excalibur. Melee is recommended as it has high Ranged and Magic defence. (You only need to deal the killing blow with excalibur!)", twoMagicWhistles, excalibur);
 		talkToFisherman = new NpcStep(this, NpcID.GRAIL_FISHERMAN, new WorldPoint(2798, 4706, 0), "Talk to the fisherman by the river. After talking to him walk West to the castle.");
 		talkToFisherman.addDialogStep("Any idea how to get into the castle?");
+		karamjaDiaryAndBarcrawlNote = new DetailedQuestStep(this,
+			"Optional (ironman efficiency tip): on your way to the Fisher Realm via Karamja, stop at the " +
+				"Karamja Spirits Bar and Dead Man's Chest for Alfred Grimhand's Barcrawl, and pick up two easy " +
+				"Karamja Diary steps (Fight Caves entry on the way to Brimhaven, the Ardougne boat trip, and the " +
+				"rope swing to the western island near the gold mine).");
 		pickupBell = new ItemStep(this, new WorldPoint(2762, 4694, 0), "Pickup the grail bell outside of the castle. If it's not there, return to the fisherman and finish the conversation.", grailBell);
 		pickupBell.addDialogStep("Any idea how to get into the castle?");
 		ringBell = new DetailedQuestStep(this, new WorldPoint(2762, 4694, 0), "Ring the grail bell while standing directly north of the broken castle wall (Where you picked up the bell)", grailBell);
@@ -375,7 +422,9 @@ public class HolyGrail extends BasicQuestHelper
 		steps.put(2, findingMerlin);
 
 		var findHighPriest = new ConditionalStep(this, goToEntrana);
-		findHighPriest.addStep(onEntrana, talkToHighPriest);
+		findHighPriest.addStep(or(blackCandleLanternReq, skipGlassblowing), talkToHighPriest);
+		findHighPriest.addStep(and(onEntrana, moltenGlassReq), blowAndLightCandleLantern);
+		findHighPriest.addStep(onEntrana, prepareGlassblowingSupplies);
 
 		steps.put(3, findHighPriest);
 
@@ -476,6 +525,8 @@ public class HolyGrail extends BasicQuestHelper
 
 		sections.add(new PanelDetails("Getting the Napkin", List.of(
 			goToEntrana,
+			prepareGlassblowingSupplies,
+			blowAndLightCandleLantern,
 			talkToHighPriest,
 			talkToGalahad
 		)));
@@ -483,6 +534,7 @@ public class HolyGrail extends BasicQuestHelper
 		sections.add(new PanelDetails("Getting the Magic Whistles", List.of(
 			goToDraynorManor,
 			enterDraynorManor,
+			killCountDraynorNote,
 			goUpStairsDraynor1,
 			goUpStairsDraynor2,
 			openWhistleDoor,
@@ -494,6 +546,7 @@ public class HolyGrail extends BasicQuestHelper
 		)));
 
 		sections.add(new PanelDetails("Fisher King Realm Pt.1", List.of(
+			karamjaDiaryAndBarcrawlNote,
 			goToTeleportLocation1,
 			blowWhistle1,
 			attackTitan,
