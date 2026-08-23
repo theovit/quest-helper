@@ -127,6 +127,12 @@ public class ObservatoryQuest extends BasicQuestHelper
 	ConditionalStep tellProfessorConstellation;
 	PuzzleWrapperStep pwTellProfessorConstellation;
 
+	// Ironman optimal-guide efficiency additions
+	DetailedQuestStep buyPotsNote;
+	DetailedQuestStep buyGreenmansAleAndTomatoesNote;
+	DetailedQuestStep pickUpSuperantipoisonNote;
+	DetailedQuestStep craftSilverSickleNote;
+
 	@Override
 	protected void setupZones()
 	{
@@ -171,6 +177,9 @@ public class ObservatoryQuest extends BasicQuestHelper
 			"Give the professor 3 planks.", plank);
 		giveProfessorPlanks.addDialogSteps("Talk about the Observatory quest.");
 
+		buyPotsNote = new DetailedQuestStep(this,
+			"Optional (ironman efficiency tip): buy 8 pots at Frenita's Cookery Shop for Rag and Bone Man I.");
+
 		giveProfessorBar = new NpcStep(this, NpcID.OBSERVATORY_PROFESSOR, new WorldPoint(2442, 3186, 0),
 			"Give the professor a bronze bar.", bronzeBar);
 		giveProfessorBar.addDialogSteps("Talk about the Observatory quest.");
@@ -214,6 +223,15 @@ public class ObservatoryQuest extends BasicQuestHelper
 			"Climb up the stairs in the observatory.");
 		viewTelescope = new ObjectStep(this, ObjectID.QIP_OBS_TELE_GEAR_UPPER_MULTI, new WorldPoint(2441, 3162, 1),
 			"Use the telescope.");
+
+		buyGreenmansAleAndTomatoesNote = new DetailedQuestStep(this,
+			"Optional (ironman efficiency tip): on your way, stop at the Dragon Inn in Yanille for Alfred " +
+				"Grimhand's Barcrawl (buy a greenman's ale), and grab 2 rotten tomatoes from Pelters' Veg Stall " +
+				"for Recipe for Disaster/Another Cook's Quest and Mourning's End Part II.");
+
+		pickUpSuperantipoisonNote = new DetailedQuestStep(this,
+			"Optional (ironman efficiency tip): there's a free superantipoison(1) dose spawn near the " +
+				"Observatory — pick it up if you pass it, it's useful for Scorpion Catcher.");
 
 		watchCutscene = new DetailedQuestStep(this, "Watch the cutscene.");
 		enterObservatory.addSubSteps(watchCutscene);
@@ -298,6 +316,10 @@ public class ObservatoryQuest extends BasicQuestHelper
 		tellProfessorConstellation.addStep(signState.eq(11), tellPisces);
 
 		pwTellProfessorConstellation = tellProfessorConstellation.puzzleWrapStep();
+
+		craftSilverSickleNote = new DetailedQuestStep(this,
+			"Optional (ironman efficiency tip): after finishing this quest, use a silver bar on a furnace in " +
+				"Ardougne to craft a silver sickle for Nature Spirit.");
 	}
 
 	@Override
@@ -396,6 +418,7 @@ public class ObservatoryQuest extends BasicQuestHelper
 		var sections = new ArrayList<PanelDetails>();
 
 		sections.add(new PanelDetails("Helping the Professor", List.of(
+			buyPotsNote,
 			talkToProfessor,
 			giveProfessorPlanks,
 			giveProfessorBar,
@@ -411,8 +434,11 @@ public class ObservatoryQuest extends BasicQuestHelper
 			enterDungeonAgain,
 			enterObservatory,
 			goToF2Observatory,
+			buyGreenmansAleAndTomatoesNote,
+			pickUpSuperantipoisonNote,
 			viewTelescope,
-			pwTellProfessorConstellation
+			pwTellProfessorConstellation,
+			craftSilverSickleNote
 		), List.of(
 			plank,
 			bronzeBar,
