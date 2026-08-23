@@ -13,3 +13,4 @@ bin/test
 out
 .DS_Store
 *.iml
+.worktrees/
