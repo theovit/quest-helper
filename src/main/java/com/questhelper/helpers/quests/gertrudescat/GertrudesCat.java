@@ -29,9 +29,11 @@ import com.questhelper.collections.ItemCollections;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.questinfo.QuestHelperQuest;
+import com.questhelper.requirements.ManualRequirement;
 import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.item.ItemRequirement;
 import static com.questhelper.requirements.util.LogicHelper.and;
+import static com.questhelper.requirements.util.LogicHelper.or;
 import com.questhelper.requirements.quest.QuestRequirement;
 import com.questhelper.requirements.zone.Zone;
 import com.questhelper.requirements.zone.ZoneRequirement;
@@ -99,6 +101,15 @@ public class GertrudesCat extends BasicQuestHelper
 
 	NpcStep finishQuest;
 
+	// Ironman optimal-guide efficiency additions
+	DetailedQuestStep buySawmillMaterials;
+	DetailedQuestStep chopDyingTree;
+	DetailedQuestStep visitRegulusCento;
+	ManualRequirement skipSawmillExtras;
+
+	DetailedQuestStep startDaddysHome;
+	DetailedQuestStep naturalHistoryQuiz;
+
 	@Override
 	protected void setupZones()
 	{
@@ -151,6 +162,22 @@ public class GertrudesCat extends BasicQuestHelper
 
 		climbLadder = new ObjectStep(this, ObjectID.FAI_VARROCK_LADDER, new WorldPoint(3310, 3509, 0), "Climb up the ladder in the Lumberyard.", bucketOfMilk);
 
+		skipSawmillExtras = new ManualRequirement();
+
+		buySawmillMaterials = new DetailedQuestStep(this, new WorldPoint(3310, 3509, 0),
+			"Optional (ironman efficiency tip): while you're up here, buy waxwood planks, 10 regular planks, " +
+				"5 bolts of cloth, and about 100 bronze nails from the sawmill operator, for Daddy's Home's final " +
+				"step. Also buy 90 steel nails for Dragon Slayer I. Tick the box on this step to skip it.");
+		buySawmillMaterials.setSidebarManualSkipWithPersistenceKey(skipSawmillExtras, "gertrudescat.skipSawmillExtras");
+
+		chopDyingTree = new DetailedQuestStep(this,
+			"Optional (ironman efficiency tip): there's a dying tree near the Lumberyard — chop it down for an " +
+				"easy Varrock Diary task while you're here.");
+
+		visitRegulusCento = new DetailedQuestStep(this,
+			"Optional (ironman efficiency tip): talk to Regulus Cento to travel to Civitas illa Fortis and back " +
+				"— this unlocks other transportation methods to Varlamore.");
+
 		cGiveMilkToCat = new ConditionalStep(this, climbLadder, "Use a bucket of milk on Gertrude's cat upstairs in the Lumberyard north east of Varrock.", seasonedSardine);
 		cGiveMilkToCat.addStep(isUpstairsLumberyard, gertrudesCat);
 
@@ -182,6 +209,15 @@ public class GertrudesCat extends BasicQuestHelper
 
 		finishQuest = new NpcStep(this, NpcID.GERTRUDE_QUEST,
 			new WorldPoint(3148, 3413, 0), "Return to Gertrude west of Varrock to complete the quest.");
+
+		startDaddysHome = new DetailedQuestStep(this,
+			"Before heading to the Lumberyard (ironman efficiency tip): start Daddy's Home by talking to Marlo in " +
+				"the Estate Agent's house, north-east Varrock, then do Old Man Yarlo's tasks south-west of Aubury's " +
+				"Rune Shop, and search the crates in the Daddy's Home kitchen for three waxwood logs.");
+
+		naturalHistoryQuiz = new DetailedQuestStep(this,
+			"On the way past the museum (ironman efficiency tip): complete the Natural History Quiz in the " +
+				"Varrock Museum basement.");
 	}
 
 	@Override
@@ -199,7 +235,9 @@ public class GertrudesCat extends BasicQuestHelper
 		cTalkToChildren.addStep(seasonedSardine, talkToChildren);
 		steps.put(1, cTalkToChildren);
 
-		steps.put(2, cGiveMilkToCat);
+		var goToLumberyard = new ConditionalStep(this, buySawmillMaterials);
+		goToLumberyard.addStep(or(skipSawmillExtras, hasGivenFluffsMilkAndSardine), cGiveMilkToCat);
+		steps.put(2, goToLumberyard);
 
 		steps.put(3, cGiveSardineToCat);
 
@@ -271,6 +309,8 @@ public class GertrudesCat extends BasicQuestHelper
 		var sections = new ArrayList<PanelDetails>();
 
 		sections.add(new PanelDetails("Starting out", List.of(
+			startDaddysHome,
+			naturalHistoryQuiz,
 			talkToGertrude,
 			pickupDoogle,
 			makeSeasonedSardine,
@@ -281,6 +321,9 @@ public class GertrudesCat extends BasicQuestHelper
 		)));
 
 		sections.add(new PanelDetails("The secret playground (Lumber Yard)", List.of(
+			buySawmillMaterials,
+			chopDyingTree,
+			visitRegulusCento,
 			cGiveMilkToCat,
 			cGiveSardineToCat,
 			searchNearbyCrates,
