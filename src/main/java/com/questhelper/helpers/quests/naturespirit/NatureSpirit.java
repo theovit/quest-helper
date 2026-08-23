@@ -29,6 +29,7 @@ import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.questinfo.QuestHelperQuest;
 import com.questhelper.requirements.ChatMessageRequirement;
+import com.questhelper.requirements.ManualRequirement;
 import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.conditional.NpcCondition;
@@ -132,6 +133,13 @@ public class NatureSpirit extends BasicQuestHelper
 	ObjectStep spawnFillimanForRitual;
 	NpcStep talkToFillimanInGrotto;
 
+	// Ironman optimal-guide efficiency additions
+	DetailedQuestStep bankPiesFromDrezel;
+	NpcStep buyRawTrout;
+	NpcStep buyBagOfSalt;
+	DetailedQuestStep prayAtAltarOfNature;
+	ManualRequirement skipCanifisShopping;
+
 	@Override
 	protected void setupZones()
 	{
@@ -193,6 +201,19 @@ public class NatureSpirit extends BasicQuestHelper
 		talkToDrezel = new NpcStep(this, NpcID.PRIESTPERILTRAPPEDMONK_VIS, new WorldPoint(3439, 9896, 0), "Talk to Drezel under the Paterdomus Temple.");
 		talkToDrezel.addDialogSteps("Well, what is it, I may be able to help?", "Yes.");
 		talkToDrezel.addSubSteps(goDownToDrezel);
+
+		bankPiesFromDrezel = new DetailedQuestStep(this,
+			"Optional (ironman efficiency tip): Drezel occasionally gives you a pie when you talk to him — bank " +
+				"any pies you're given, the pie dishes are needed for future quests.");
+
+		buyRawTrout = new NpcStep(this, NpcID.WEREWOLFSHOPKEEPER1,
+			"Optional (ironman efficiency tip): buy 20-30 raw trout from Rufus' Meat Emporium in Canifis for " +
+				"Death Plateau (10 cooked trout are needed).");
+
+		buyBagOfSalt = new NpcStep(this, NpcID.SLAYER_MASTER_2_MAZCHNA,
+			"Optional (ironman efficiency tip): buy a bag of salt from Mazchna in Canifis for Icthlarin's " +
+				"Little Helper.");
+
 		leaveDrezel = new ObjectStep(this, ObjectID.PIP_UNDERGROUND_WALL_SIDE_WITHPORTAL, new WorldPoint(3440, 9886, 0), "Enter the Mort Myre from the north gate.");
 		enterSwamp = new ObjectStep(this, ObjectID.MORTMYRE_METALGATECLOSED_L, new WorldPoint(3444, 3458, 0), "Enter the Mort Myre from the north gate.", ghostspeak);
 		enterSwamp.addSubSteps(leaveDrezel);
@@ -241,6 +262,10 @@ public class NatureSpirit extends BasicQuestHelper
 		touchAltarAgain = new ObjectStep(this, ObjectID.DRUIDIC_SPIRIT_GROTTO, new WorldPoint(3442, 9741, 0), "Search the grotto inside.", ghostspeak);
 		talkToNatureSpiritToFinish = new NpcStep(this, NpcID.FILLIMAN_TARLOCK_NS, new WorldPoint(3441, 9738, 0), "Talk to the Nature Spirit in the grotto to finish the quest!", ghostspeak);
 		talkToNatureSpiritToFinish.addSubSteps(touchAltarAgain);
+
+		prayAtAltarOfNature = new DetailedQuestStep(this,
+			"Optional (ironman efficiency tip): now that the quest is done, restore your prayer points at the " +
+				"altar of nature here — it also completes an easy Morytania Diary task.");
 	}
 
 	@Override
@@ -251,7 +276,11 @@ public class NatureSpirit extends BasicQuestHelper
 
 		var steps = new HashMap<Integer, QuestStep>();
 
-		var startQuest = new ConditionalStep(this, goDownToDrezel);
+		skipCanifisShopping = new ManualRequirement();
+		buyRawTrout.setSidebarManualSkipWithPersistenceKey(skipCanifisShopping, "naturespirit.skipCanifisShopping");
+
+		var startQuest = new ConditionalStep(this, buyRawTrout);
+		startQuest.addStep(skipCanifisShopping, goDownToDrezel);
 		startQuest.addStep(inUnderground, talkToDrezel);
 		steps.put(0, startQuest);
 
@@ -403,6 +432,9 @@ public class NatureSpirit extends BasicQuestHelper
 		var sections = new ArrayList<PanelDetails>();
 
 		sections.add(new PanelDetails("Start the quest", List.of(
+			buyRawTrout,
+			buyBagOfSalt,
+			bankPiesFromDrezel,
 			talkToDrezel,
 			enterSwamp,
 			tryToEnterGrotto,
@@ -438,7 +470,8 @@ public class NatureSpirit extends BasicQuestHelper
 			fillPouches,
 			killGhasts,
 			enterGrottoAgain,
-			talkToNatureSpiritToFinish
+			talkToNatureSpiritToFinish,
+			prayAtAltarOfNature
 		), List.of(
 			ghostspeak,
 			blessedSickle,
